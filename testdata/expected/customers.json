@@ -1,0 +1,23 @@
+[
+  {
+    "name": "张三科技有限公司",
+    "phone": "13800000001",
+    "customerType": "企业",
+    "customerLevel": "A",
+    "ownerName": "李四"
+  },
+  {
+    "name": "王五商贸有限公司",
+    "phone": "13800000002",
+    "customerType": "企业",
+    "customerLevel": "B",
+    "ownerName": "赵六"
+  },
+  {
+    "name": "陈七",
+    "phone": "13800000003",
+    "customerType": "个人",
+    "customerLevel": "C",
+    "ownerName": "李四"
+  }
+]

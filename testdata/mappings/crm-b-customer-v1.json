@@ -1,0 +1,60 @@
+{
+  "mappingId": "crm_b_customer_mapping",
+  "sourceType": "EXCEL",
+  "sourceKey": {
+    "externalIdField": "account_no",
+    "sourceSystem": "CRM_B"
+  },
+  "targetHubType": "CRM",
+  "targetEntityType": "customer",
+  "schemaId": "crm.customer",
+  "schemaVersion": "1.0.0",
+  "version": "1.0.0",
+  "mappings": [
+    {
+      "sourceField": "company",
+      "targetField": "name",
+      "required": true,
+      "transform": "TRIM"
+    },
+    {
+      "sourceField": "phone_number",
+      "targetField": "phone",
+      "required": true,
+      "transform": "PHONE_NORMALIZE"
+    },
+    {
+      "sourceField": "business_type",
+      "targetField": "customerType",
+      "required": false,
+      "transform": "ENUM_MAPPING",
+      "parameters": {
+        "mapping": {
+          "CORPORATE": "企业",
+          "INDIVIDUAL": "个人"
+        },
+        "onUnmapped": "FAIL"
+      }
+    },
+    {
+      "sourceField": "grade",
+      "targetField": "customerLevel",
+      "required": false,
+      "transform": "ENUM_MAPPING",
+      "parameters": {
+        "mapping": {
+          "VIP": "A",
+          "NORMAL": "B",
+          "LOW": "C"
+        },
+        "onUnmapped": "FAIL"
+      }
+    },
+    {
+      "sourceField": "account_manager",
+      "targetField": "ownerName",
+      "required": false,
+      "transform": "TRIM"
+    }
+  ]
+}

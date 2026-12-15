@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "crm.customer",
+  "title": "CRM Customer",
+  "type": "object",
+  "required": ["name", "phone"],
+  "properties": {
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "phone": {
+      "type": "string"
+    },
+    "customerType": {
+      "type": ["string", "null"],
+      "enum": ["企业", "个人", null]
+    },
+    "customerLevel": {
+      "type": ["string", "null"],
+      "enum": ["A", "B", "C", null]
+    },
+    "ownerName": {
+      "type": ["string", "null"]
+    }
+  },
+  "additionalProperties": false
+}

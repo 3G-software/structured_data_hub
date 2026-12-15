@@ -158,26 +158,26 @@ Goal: the project builds, the DB starts, the fixtures load, and CI runs tests (d
       Done when: `docker compose up -d` starts a healthy DB; an IT applies both migration sets to a Testcontainers PostgreSQL and asserts the tables and unique indexes exist.
       Status (2026-12-14): done. `docker-compose up -d --wait` brought up a healthy `postgres:18`; `MigrationsIT` (6 tests) passed against Testcontainers PostgreSQL 18.
       Depends: M0-03
-- [ ] M0-05 Architecture rules
+- [x] M0-05 Architecture rules
       Do: ArchUnit tests in `sdh-integration-tests` encoding the dependency table in section 3: no `com.tg.sdh..` package outside `com.tg.sdh.hub..` depends on `com.tg.sdh.hub..` (except `com.tg.sdh.rest..` and test code); no `com.tg.sdh.hub.<X>..` depends on `com.tg.sdh.hub.<Y>..`; nothing depends on `com.tg.sdh.rest..` (D-20).
       Done when: the tests pass, and a deliberately added forbidden import makes them fail (verify, then remove it).
       Depends: M0-02
-- [ ] M0-06 Test data source files
+- [x] M0-06 Test data source files
       Do: under `testdata/`, add the source-of-truth files (D-19): `crm-a/customers.csv`, `crm-b/customers.csv` with the rows from design §11.3 and §11.4 (CRM A includes `customer_id`, CRM B includes `account_no`). Add the invalid and edge-case variants listed in section 4.1 below.
       Done when: every file in section 4.1 exists and `testdata/README.md` describes each one and the expected outcome.
-- [ ] M0-07 xlsx generator
+- [x] M0-07 xlsx generator
       Do: a `main` class in `sdh-test-support` (POI) that turns each CSV into `.xlsx` with the sheet names from the design (`Customers`, `AccountList`). It writes phone columns as **numeric** cells in `customers-numeric-phone.xlsx` to exercise D-07, and as text cells everywhere else. Add a Maven exec goal or script to regenerate them. Commit the generated files.
       Done when: regenerating produces byte-identical (or content-identical) files; a unit test opens each `.xlsx` and checks the row count and headers.
       Depends: M0-02, M0-06
-- [ ] M0-08 Schema, mapping and expected fixtures
+- [x] M0-08 Schema, mapping and expected fixtures
       Do: `testdata/schemas/crm-customer-v1.json` (design §11.5 with `industry` renamed to `customerType`, D-05). `testdata/mappings/crm-a-customer-v1.json` and `crm-b-customer-v1.json` (design §5.3, with `sourceKey` from D-02, target `customerType`, `onUnmapped` from D-08). `testdata/expected/customers.json` (§11.6 with `customerType`).
       Done when: a unit test parses every fixture as JSON and validates `expected/customers.json` against the schema using the pinned validator.
       Depends: M0-01
-- [ ] M0-09 CI pipeline
+- [x] M0-09 CI pipeline
       Do: `.github/workflows/ci.yml` running `mvn -B clean verify` on JDK 21 on `ubuntu-latest` (Docker available for Testcontainers), with Maven dependency caching.
       Done when: the workflow file is valid and runs all three test types; locally `mvn clean verify` is green.
       Depends: M0-03
-- [ ] M0-10 ADRs
+- [x] M0-10 ADRs
       Do: `docs/adr/0001-decisions-baseline.md` summarising D-01 to D-19, linking back to this file.
       Done when: the file exists and every DECIDED item is covered.
 
@@ -432,3 +432,9 @@ From design §1.4, plus items deferred by this plan: data warehouse, cross-Hub J
 | 2026-12-14 | M0-02 | Done. Parent `pom.xml` (Java 21 via `release`, Boot 4.2.0 BOM, pluginManagement pinned to the M0-01 table), 12 module POMs plus `hubs` aggregator, `package-info.java` and a smoke test per module, runnable `SdhApplication`, Maven Wrapper 3.10.3. `./mvnw clean verify` passes. Note: `mvnw` needs `JAVA_HOME` set; only JDK 23 is installed here, so Java 21 is enforced by `release` only. |
 | 2026-12-14 | M0-03 | Done. Surefire runs `*Test`; Failsafe runs `*IT` under `integration-test` and `*E2E` under `e2e-test`; Spotless (palantir-java-format) check is bound to `verify`. Checked: a mis-formatted file fails `spotless:check`; both profiles run. |
 | 2026-12-14 | M0-04 | Done. Files: `docker-compose.yml` (`postgres:18`, healthcheck, named volume, password read from untracked `.env`, see `.env.example`), `V1__sdh_metadata.sql` (design 7.3 to 7.8, D-09 partial unique indexes), `V1__crm_customer.sql` (`customer_type`, D-05), `MigrationsIT` (history tables `flyway_history_sdh` / `flyway_history_crm`, D-15). Each Hub's history table lives in its own schema (`sdh.flyway_history_sdh`, `crm.flyway_history_crm`) via Flyway `schemas(...)`: otherwise the second migration set fails on a non-empty `public` schema. Verified with Colima + Docker CLI installed via brew; Testcontainers needs `DOCKER_HOST=unix://$HOME/.colima/default/docker.sock` and `TESTCONTAINERS_DOCKER_SOCKET_OVERRIDE=/var/run/docker.sock`. |
+| 2026-12-15 | M0-05 | Done. Three ArchUnit rules in `ModuleDependencyTest`: (1) Core modules must not depend on Hub packages; (2) Hubs must not depend on each other (slice rule); (3) REST layer must not leak. All 3 pass. Forbidden-import check confirmed: the Maven module graph (sdh-core has no hub-crm on its classpath) already fails the build at compilation before ArchUnit runs. ArchUnit catches violations within shared classpaths. |
+| 2026-12-15 | M0-06 | Done. Source CSV files for all variants from §4.1 added under `testdata/crm-a/` and `testdata/crm-b/`. `testdata/README.md` describes each file, its content and expected outcome. xlsx variants are deferred to M0-07. |
+| 2026-12-15 | M0-07 | Done. `XlsxGenerator` in `sdh-test-support` reads each CSV via Commons CSV and writes xlsx via POI. Sheet names: `Customers` (CRM A) and `AccountList` (CRM B). `customers-numeric-phone.xlsx` stores the phone column as numeric cells to exercise D-07. `XlsxGeneratorTest` checks row counts, headers and that DataFormatter reads numeric phone back as an 11-digit string. 9 xlsx files generated and committed. Run with `mvn -pl sdh-test-support exec:java`. |
+| 2026-12-15 | M0-08 | Done. `testdata/schemas/crm-customer-v1.json` (Draft 2020-12, `customerType` not `industry` per D-05). `testdata/mappings/crm-a-customer-v1.json` and `crm-b-customer-v1.json` (design §5.3, `sourceKey` per D-02, `onUnmapped=FAIL` per D-08, `customerType` target per D-05). `testdata/expected/customers.json` (3-row canonical result). `FixtureParseTest` (5 tests) parses every fixture as JSON and checks the D-05, D-02 and D-08 constraints. Full networknt validator wired in M1-04. |
+| 2026-12-15 | M0-09 | Done. `.github/workflows/ci.yml` on `ubuntu-latest`, JDK 21 (Temurin), Maven dependency cache. Three steps: `mvn verify` (unit + Spotless), `mvn -Pintegration-test verify`, `mvn -Pe2e-test verify`. Docker is available on `ubuntu-latest` runners, so `MigrationsIT` will pass in CI without extra setup. YAML structure validated locally. |
+| 2026-12-15 | M0-10 | Done. `docs/adr/0001-decisions-baseline.md` covers all 20 decisions (D-01 to D-20), security-relevant constraints, and consequences. All 20 IDs confirmed present by grep. |

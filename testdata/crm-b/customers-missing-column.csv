@@ -1,0 +1,4 @@
+account_no,company,business_type,grade,account_manager
+B20001,张三科技有限公司,CORPORATE,VIP,李四
+B20002,王五商贸有限公司,CORPORATE,NORMAL,赵六
+B20003,陈七,INDIVIDUAL,LOW,李四

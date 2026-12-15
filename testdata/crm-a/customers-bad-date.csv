@@ -1,0 +1,4 @@
+customer_id,customer_name,mobile,customer_type,customer_level,sales_name,created_date
+A10001,张三科技有限公司,13800000001,ENTERPRISE,A,李四,2026-01-15
+A10002,王五商贸有限公司,13800000002,ENTERPRISE,B,赵六,15/01/2026-not-a-real-date
+A10003,陈七,13800000003,PERSONAL,C,李四,2026-02-30

@@ -1,0 +1,4 @@
+account_no,company,phone_number,business_type,grade,account_manager
+B20001,张三科技有限公司,13800000001,CORPORATE,VIP,李四
+B20002,王五商贸有限公司,13800000002,OTHER,VIP,李四
+B20003,陈七,13800000003,CORPORATE,UNKNOWN,李四
