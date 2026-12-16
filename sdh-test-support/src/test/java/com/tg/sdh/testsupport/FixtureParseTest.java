@@ -22,7 +22,7 @@ class FixtureParseTest {
         assertEquals(
                 "https://json-schema.org/draft/2020-12/schema",
                 node.get("$schema").asString());
-        assertEquals("crm.customer", node.get("$id").asString());
+        assertEquals("https://schemas.tg.com/crm-customer", node.get("$id").asString());
         JsonNode props = node.get("properties");
         assertNotNull(props.get("name"));
         assertNotNull(props.get("phone"));

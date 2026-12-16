@@ -1,16 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "crm.customer",
+  "$id": "https://schemas.tg.com/crm-customer",
   "title": "CRM Customer",
   "type": "object",
   "required": ["name", "phone"],
   "properties": {
     "name": {
       "type": "string",
-      "minLength": 1
+      "minLength": 1,
+      "x-sdh-searchable": true,
+      "x-sdh-display-name": "客户名称"
     },
     "phone": {
-      "type": "string"
+      "type": "string",
+      "x-sdh-sensitive": true,
+      "x-sdh-display-name": "联系电话"
     },
     "customerType": {
       "type": ["string", "null"],

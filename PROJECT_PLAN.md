@@ -198,23 +198,23 @@ Goal: the project builds, the DB starts, the fixtures load, and CI runs tests (d
 
 Goal: Schemas can be registered, queried and published (design Phase 1).
 
-- [ ] M1-01 Core domain objects
+- [x] M1-01 Core domain objects
       Do: in `sdh-core`, `UniversalRecord`, `SourceInfo`, `SecurityInfo`, `LineageInfo` (design §3). Use Java records for the info types; `UniversalRecord` as an immutable record with a builder and `with*` copy methods. `Classification` enum (PUBLIC, INTERNAL, CONFIDENTIAL, RESTRICTED). Jackson round-trip support.
       Done when: unit tests cover construction, null-safety of collections (empty, never null), and JSON round-trip.
       Depends: M0-02
-- [ ] M1-02 Core errors and SPIs
+- [x] M1-02 Core errors and SPIs
       Do: `SdhException` hierarchy with a stable `errorCode` (e.g. `SCHEMA_NOT_FOUND`, `SCHEMA_IMMUTABLE`, `MAPPING_INVALID`, `TRANSFORM_FAILED`, `VALIDATION_FAILED`). `RecordWriter` + `WriteResult` (CREATED, UPDATED, IGNORED, FAILED), `Connector` + `SourceRow(rowNumber, Map<String,Object>)`, `TransformFunction`, `TenantResolver` (D-11), `WriteStrategy` (UPSERT, IGNORE).
       Done when: the interfaces compile with Javadoc; ArchUnit (M0-05) still passes.
       Depends: M1-01
-- [ ] M1-03 SchemaDefinition and lifecycle
+- [x] M1-03 SchemaDefinition and lifecycle
       Do: `SchemaDefinition` model (design §4.2), `SchemaStatus` (DRAFT, PUBLISHED, DEPRECATED). Semantic version parsing/validation for `version`. Lifecycle rules (§4.4): DRAFT editable; PUBLISHED immutable; duplicate `(tenant, hubType, schemaId, version)` rejected.
       Done when: unit tests cover every lifecycle rule and invalid version strings.
       Depends: M1-02
-- [ ] M1-04 JSON Schema validation and keyword allowlist
+- [x] M1-04 JSON Schema validation and keyword allowlist
       Do: `JsonSchemaValidator` wrapping networknt (D-17), dialect fixed to 2020-12, schemas cached by `(schemaId, version)`. `SchemaKeywordChecker` that rejects any keyword not on the allowlist at registration (start with: `$schema`, `$id`, `title`, `description`, `type`, `properties`, `required`, `additionalProperties`, `enum`, `const`, `minLength`, `maxLength`, `pattern`, `format`, `minimum`, `maximum`, `items`, `minItems`, `maxItems`, plus `x-sdh-*`). Parse `x-sdh-*` extensions (design §4.3) into a typed `SchemaMetadata` (sensitive, searchable, indexed, displayName, classification, defaultValue, unique).
       Done when: unit tests show `expected/customers.json` rows pass, each invalid case fails with a JSON-pointer field path, an unsupported keyword (e.g. `if`) is rejected with `SCHEMA_UNSUPPORTED_KEYWORD`, and `SchemaMetadata` lists `phone` as sensitive.
       Depends: M1-03, M0-08
-- [ ] M1-05 SchemaRegistry with PostgreSQL storage
+- [x] M1-05 SchemaRegistry with PostgreSQL storage
       Do: `SchemaRegistry` interface (design §8.1) in `sdh-schema`; `JdbcSchemaRepository` in `sdh-storage-postgresql`. Implement register (DRAFT), update (DRAFT only), publish (sets `published_at`, then immutable), get by exact version with tenant-then-global fallback (D-09), list by tenant + hub. Every query filters by tenant.
       Done when: `SchemaRegistryIT` (Testcontainers) covers register, publish, edit-after-publish fails, duplicate version fails, tenant override beats global, tenant X cannot read tenant Y's schema.
       Depends: M1-04, M0-04
@@ -438,3 +438,8 @@ From design §1.4, plus items deferred by this plan: data warehouse, cross-Hub J
 | 2026-12-15 | M0-08 | Done. `testdata/schemas/crm-customer-v1.json` (Draft 2020-12, `customerType` not `industry` per D-05). `testdata/mappings/crm-a-customer-v1.json` and `crm-b-customer-v1.json` (design §5.3, `sourceKey` per D-02, `onUnmapped=FAIL` per D-08, `customerType` target per D-05). `testdata/expected/customers.json` (3-row canonical result). `FixtureParseTest` (5 tests) parses every fixture as JSON and checks the D-05, D-02 and D-08 constraints. Full networknt validator wired in M1-04. |
 | 2026-12-15 | M0-09 | Done. `.github/workflows/ci.yml` on `ubuntu-latest`, JDK 21 (Temurin), Maven dependency cache. Three steps: `mvn verify` (unit + Spotless), `mvn -Pintegration-test verify`, `mvn -Pe2e-test verify`. Docker is available on `ubuntu-latest` runners, so `MigrationsIT` will pass in CI without extra setup. YAML structure validated locally. |
 | 2026-12-15 | M0-10 | Done. `docs/adr/0001-decisions-baseline.md` covers all 20 decisions (D-01 to D-20), security-relevant constraints, and consequences. All 20 IDs confirmed present by grep. |
+| 2026-12-16 | M1-01 | Done. `UniversalRecord` (immutable, builder, `with*` copy methods), `SourceInfo`, `SecurityInfo`, `LineageInfo`, `Classification`. Jackson 3 round-trip. 10 unit tests pass. |
+| 2026-12-16 | M1-02 | Done. `SdhException` hierarchy with `SdhErrorCode` (7 codes). SPIs: `RecordWriter`, `WriteResult`, `WriteStrategy`, `Connector`, `SourceRow`, `TransformFunction`, `TenantResolver`. 9 unit tests pass. ArchUnit still passes. |
+| 2026-12-16 | M1-03 | Done. `SchemaDefinition` (factory methods `draft`/`restore`, lifecycle `withDraftContent`/`publish`), `SchemaStatus`, `SemanticVersion`, `SchemaLifecycleException`. 13 unit tests pass. |
+| 2026-12-16 | M1-04 | Done. `JsonSchemaValidator` (networknt 3.0.9, 2020-12 dialect, cache with evict), `SchemaKeywordChecker` (allowlist of 20 standard + `x-sdh-*`), `SchemaMetadata` (sensitive/searchable/indexed/displayName from `x-sdh-*`). Fixed `$id` to valid URI `https://schemas.tg.com/crm-customer`. Jackson 3 `node.properties()` used throughout. 13 unit tests pass. |
+| 2026-12-16 | M1-05 | Done. `SchemaRegistry` interface in `sdh-schema`; `JdbcSchemaRepository` in `sdh-storage-postgresql` (register, update, publish, get with D-09 tenant-then-global fallback, list). `SchemaRegistryIT` (Testcontainers, 10 tests) covers all acceptance criteria. All 17 ITs pass. |
