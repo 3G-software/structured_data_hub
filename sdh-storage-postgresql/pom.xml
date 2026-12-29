@@ -24,6 +24,14 @@
       <artifactId>sdh-schema</artifactId>
     </dependency>
     <dependency>
+      <groupId>com.tg.sdh</groupId>
+      <artifactId>sdh-mapping</artifactId>
+    </dependency>
+    <dependency>
+      <groupId>com.tg.sdh</groupId>
+      <artifactId>sdh-import</artifactId>
+    </dependency>
+    <dependency>
       <groupId>tools.jackson.core</groupId>
       <artifactId>jackson-databind</artifactId>
     </dependency>
